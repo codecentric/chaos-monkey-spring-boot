@@ -15,6 +15,7 @@
  */
 package de.codecentric.spring.boot.chaos.monkey.component;
 
+import de.codecentric.spring.boot.chaos.monkey.assaults.ChaosMonkeyAssault;
 import de.codecentric.spring.boot.chaos.monkey.assaults.ChaosMonkeyRequestAssault;
 import de.codecentric.spring.boot.chaos.monkey.assaults.ExceptionAssault;
 import de.codecentric.spring.boot.chaos.monkey.assaults.LatencyAssault;
@@ -36,6 +37,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
@@ -167,6 +169,22 @@ class ChaosMonkeyRequestScopeTest {
         chaosMonkeyRequestScope.callChaosMonkey(null, null);
 
         verify(latencyAssault).attack();
+    }
+
+    @Test
+    void callChaosMonkey_givenLegacyCustomAssault_shouldUseCustomToggleAndRunAttack() {
+        givenChaosMonkeyIsEnabled();
+        given(assaultProperties.isDeterministic()).willReturn(false);
+        given(assaultProperties.getTroubleRandom()).willReturn(1);
+        given(assaultProperties.getLevel()).willReturn(1);
+        CustomLegacyAssault legacyAssault = new CustomLegacyAssault();
+        chaosMonkeyRequestScope = new ChaosMonkeyRequestScope(chaosMonkeySettings, Collections.emptyList(), List.of(legacyAssault),
+                metricEventPublisherMock, chaosToggles, new DefaultChaosToggleNameMapper("chaos.monkey"));
+
+        chaosMonkeyRequestScope.callChaosMonkey(null, null);
+
+        assertThat(legacyAssault.attacked).isTrue();
+        verify(chaosToggles).isEnabled("chaos.monkey.assault.custom." + CustomLegacyAssault.class.getName());
     }
 
     @Test
@@ -326,4 +344,20 @@ class ChaosMonkeyRequestScopeTest {
         given(exceptionAssault.isActive()).willReturn(true);
         given(latencyAssault.isActive()).willReturn(true);
     }
+
+    private static class CustomLegacyAssault implements ChaosMonkeyAssault {
+
+        private boolean attacked;
+
+        @Override
+        public boolean isActive() {
+            return true;
+        }
+
+        @Override
+        public void attack() {
+            attacked = true;
+        }
+    }
 }
+
