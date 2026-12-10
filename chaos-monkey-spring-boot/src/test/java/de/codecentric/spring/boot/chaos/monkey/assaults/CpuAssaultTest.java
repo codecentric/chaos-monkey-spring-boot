@@ -16,6 +16,7 @@
 package de.codecentric.spring.boot.chaos.monkey.assaults;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -23,6 +24,22 @@ import com.sun.management.OperatingSystemMXBean;
 import org.junit.jupiter.api.Test;
 
 class CpuAssaultTest {
+
+    @Test
+    void interruptedPollingSleepDoesNotEscapeTick() {
+        OperatingSystemMXBean os = mock(OperatingSystemMXBean.class);
+        when(os.getProcessCpuLoad()).thenReturn(0.0);
+        CpuAssault.ThreadManager threadManager = new CpuAssault.ThreadManager(os, 0.5);
+
+        Thread.currentThread().interrupt();
+        try {
+            assertThatCode(threadManager::tick).doesNotThrowAnyException();
+            assertThat(Thread.currentThread().isInterrupted()).isFalse();
+        } finally {
+            Thread.interrupted();
+            threadManager.stop();
+        }
+    }
 
     @Test
     void repeatedLoadSamplesArePolledAtIntervals() {
