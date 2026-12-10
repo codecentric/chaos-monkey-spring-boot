@@ -276,8 +276,9 @@ class ChaosMonkeyRequestScopeTest {
 
         chaosMonkeyRequestScope.callChaosMonkey(ChaosTarget.REST_TEMPLATE, "https://api.example.com/orders");
         chaosMonkeyRequestScope.callChaosMonkey(ChaosTarget.WEB_CLIENT, "https://api.example.com/orders");
+        chaosMonkeyRequestScope.callChaosMonkey(ChaosTarget.REST_CLIENT, "https://api.example.com/orders");
 
-        verify(assaults.get(0), times(2)).attack();
+        verify(assaults.get(0), times(3)).attack();
     }
 
     private void givenChaosMonkeyIsEnabled() {

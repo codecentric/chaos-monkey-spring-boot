@@ -89,8 +89,7 @@ public class ChaosMonkeyRequestScope {
     }
 
     private boolean isTrouble(ChaosTarget type, String simpleName) {
-        // Custom watched services can be defined at runtime, if there are any, only
-        // these will be attacked!
+        // Apply the custom service allowlist only to class- and method-based targets.
         AssaultProperties assaultProperties = chaosMonkeySettings.getAssaultProperties();
         if ((type == null || type.supportsWatchedCustomServices()) && assaultProperties.isWatchedCustomServicesActive()
                 && assaultProperties.getWatchedCustomServices().stream().noneMatch(simpleName::startsWith)) {
