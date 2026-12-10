@@ -35,4 +35,8 @@ public enum ChaosTarget {
     private final String name;
     @Getter
     private final MetricType metricType;
+
+    public boolean supportsWatchedCustomServices() {
+        return this != REST_TEMPLATE && this != WEB_CLIENT;
+    }
 }
