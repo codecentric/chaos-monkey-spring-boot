@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 the original author or authors.
+ * Copyright 2022-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,4 +34,8 @@ public enum ChaosTarget {
     private final String name;
     @Getter
     private final MetricType metricType;
+
+    public boolean supportsWatchedCustomServices() {
+        return this != REST_TEMPLATE && this != WEB_CLIENT;
+    }
 }
