@@ -1,5 +1,5 @@
 /*
- * Copyright 2018-2025 the original author or authors.
+ * Copyright 2018-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -67,7 +67,7 @@ public class ChaosMonkeyRequestScope {
     }
 
     public void callChaosMonkey(ChaosTarget type, String simpleName) {
-        if (isEnabled(type, simpleName) && isTrouble(simpleName)) {
+        if (isEnabled(type, simpleName) && isTrouble(type, simpleName)) {
             metricEventPublisher.publishMetricEvent(MetricType.APPLICATION_REQ_COUNT, "type", "total");
             chooseAndRunAttack();
         }
@@ -88,11 +88,10 @@ public class ChaosMonkeyRequestScope {
         return activeAssaults.get(exceptionRand);
     }
 
-    private boolean isTrouble(String simpleName) {
-        // Custom watched services can be defined at runtime, if there are any, only
-        // these will be attacked!
+    private boolean isTrouble(ChaosTarget type, String simpleName) {
+        // Apply the custom service allowlist only to class- and method-based targets.
         AssaultProperties assaultProperties = chaosMonkeySettings.getAssaultProperties();
-        if (assaultProperties.isWatchedCustomServicesActive()
+        if ((type == null || type.supportsWatchedCustomServices()) && assaultProperties.isWatchedCustomServicesActive()
                 && assaultProperties.getWatchedCustomServices().stream().noneMatch(simpleName::startsWith)) {
             return false;
         }
