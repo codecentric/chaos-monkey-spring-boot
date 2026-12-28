@@ -32,4 +32,9 @@ public class DefaultChaosToggleNameMapper implements ChaosToggleNameMapper {
 
         return togglePrefix + "." + type.getName();
     }
+
+    @Override
+    public String mapAssaultName(String assaultName) {
+        return togglePrefix + ".assault." + assaultName;
+    }
 }
