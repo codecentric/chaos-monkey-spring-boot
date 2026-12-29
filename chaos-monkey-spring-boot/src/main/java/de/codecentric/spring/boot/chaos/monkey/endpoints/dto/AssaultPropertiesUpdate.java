@@ -15,6 +15,7 @@
  */
 package de.codecentric.spring.boot.chaos.monkey.endpoints.dto;
 
+import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import tools.jackson.databind.ObjectMapper;
 import de.codecentric.spring.boot.chaos.monkey.configuration.AssaultException;
@@ -120,6 +121,11 @@ public class AssaultPropertiesUpdate {
 
     @Nullable
     private List<String> watchedCustomServices;
+
+    @JsonAnySetter
+    void rejectUnknownProperty(String propertyName, Object propertyValue) {
+        throw new IllegalArgumentException("Unrecognized field \"" + propertyName + "\"");
+    }
 
     public void applyTo(AssaultProperties t) {
         try {
