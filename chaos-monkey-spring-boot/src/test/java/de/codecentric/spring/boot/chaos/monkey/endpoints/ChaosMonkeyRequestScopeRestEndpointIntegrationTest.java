@@ -251,6 +251,17 @@ class ChaosMonkeyRequestScopeRestEndpointIntegrationTest {
         assertEquals(HttpStatus.BAD_REQUEST, result.getStatusCode());
     }
 
+    @Test
+    void postAssaultConfigurationRejectsUnknownProperty() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>("{\"latencyActve\":false}", headers);
+
+        ResponseEntity<String> result = testRestTemplate.postForEntity(baseUrl + "/assaults", entity, String.class);
+
+        assertEquals(HttpStatus.BAD_REQUEST, result.getStatusCode());
+    }
+
     // STATUS
     @Test
     void getStatusIsEnabled() {
