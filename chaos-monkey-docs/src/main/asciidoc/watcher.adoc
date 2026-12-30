@@ -44,10 +44,11 @@ Chaos Monkey can watch any Bean in your application by name or class.
 CAUTION: The chaos monkey profile must be active and bean names/classes must be configured when the beans are **created**. Adding bean names/classes to the configuration after the beans have been created will **not** enable them to be watched.
 
 === Customize Watcher
-You can customize the behavior of all watchers using the property *watchedCustomServices* and decide which classes and public methods
+You can customize class- and method-based watchers using the property *watchedCustomServices* and decide which classes and public methods
 should be attacked. You can set the property to reference public methods, classes or packages.
 
 If `watchedCustomServices` is not set, all classes and public methods recognized by the enabled watchers are attacked.
+This property does not filter outgoing HTTP requests watched by RestTemplate, WebClient, or RestClient; those are controlled by their watcher settings.
 
 You can either maintain the list in your application properties or adjust it at runtime using the Spring Boot Actuator Endpoint.
 
