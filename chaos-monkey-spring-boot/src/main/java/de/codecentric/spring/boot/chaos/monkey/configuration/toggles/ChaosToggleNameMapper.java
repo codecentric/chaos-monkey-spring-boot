@@ -35,4 +35,15 @@ public interface ChaosToggleNameMapper {
      * @return the toggle name to be switched
      */
     String mapName(ChaosTarget type, String name);
+
+    /**
+     * Map an assault's name to the feature-toggle name that controls it.
+     *
+     * @param assaultName
+     *            the assault name (see {@link de.codecentric.spring.boot.chaos.monkey.assaults.ChaosMonkeyAssault#getAssaultName()})
+     * @return the toggle name to be switched
+     */
+    default String mapAssaultName(String assaultName) {
+        return "chaos.monkey.assault." + assaultName;
+    }
 }

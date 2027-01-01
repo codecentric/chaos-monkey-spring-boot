@@ -74,13 +74,27 @@ public class ChaosMonkeyRequestScope {
     }
 
     private void chooseAndRunAttack() {
-        List<ChaosMonkeyAssault> activeAssaults = assaults.stream().filter(ChaosMonkeyAssault::isActive).collect(Collectors.toList());
+        List<ChaosMonkeyAssault> activeAssaults = assaults.stream()
+                .filter(ChaosMonkeyAssault::isActive)
+                .filter(this::isAssaultToggleEnabled)
+                .collect(Collectors.toList());
         if (isEmpty(activeAssaults)) {
             return;
         }
         getRandomFrom(activeAssaults).attack();
 
         metricEventPublisher.publishMetricEvent(MetricType.APPLICATION_REQ_COUNT, "type", "assaulted");
+    }
+
+    private boolean isAssaultToggleEnabled(ChaosMonkeyAssault assault) {
+        String assaultName = assault.getAssaultName();
+        boolean enabledByConfig = chaosMonkeySettings.getAssaultProperties().isAssaultToggleEnabled(assaultName);
+        boolean enabledByToggle = chaosToggles.isEnabled(chaosToggleNameMapper.mapAssaultName(assaultName));
+        if (!enabledByConfig || !enabledByToggle) {
+            org.slf4j.LoggerFactory.getLogger(ChaosMonkeyRequestScope.class)
+                    .debug("Assault '{}' skipped by toggle (config={}, toggle={})", assaultName, enabledByConfig, enabledByToggle);
+        }
+        return enabledByConfig && enabledByToggle;
     }
 
     private ChaosMonkeyAssault getRandomFrom(List<ChaosMonkeyAssault> activeAssaults) {
@@ -124,6 +138,11 @@ public class ChaosMonkeyRequestScope {
         @Override
         public void attack() {
             rawAssault.attack();
+        }
+
+        @Override
+        public String getAssaultName() {
+            return rawAssault.getAssaultName();
         }
     }
 }

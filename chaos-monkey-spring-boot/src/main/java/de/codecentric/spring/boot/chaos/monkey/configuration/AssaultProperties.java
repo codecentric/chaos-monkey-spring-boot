@@ -18,7 +18,9 @@ package de.codecentric.spring.boot.chaos.monkey.configuration;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import tools.jackson.databind.ObjectMapper;
 import de.codecentric.spring.boot.chaos.monkey.endpoints.dto.AssaultPropertiesUpdate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -71,6 +73,12 @@ public class AssaultProperties {
 
     private List<String> watchedCustomServices;
 
+    /**
+     * Per-assault runtime toggles keyed by assault name (e.g. "exception", "latency").
+     * An absent entry defaults to enabled, so existing configurations are unaffected.
+     */
+    private Map<String, Boolean> assaultToggles = new HashMap<>();
+
     public AssaultException getException() {
         return exception == null ? new AssaultException() : exception;
     }
@@ -92,6 +100,12 @@ public class AssaultProperties {
     @JsonIgnore
     public boolean isWatchedCustomServicesActive() {
         return !CollectionUtils.isEmpty(watchedCustomServices);
+    }
+
+    @JsonIgnore
+    public boolean isAssaultToggleEnabled(String assaultName) {
+        Map<String, Boolean> toggles = getAssaultToggles();
+        return toggles == null || !Boolean.FALSE.equals(toggles.get(assaultName));
     }
 
     public AssaultPropertiesUpdate toDto() {

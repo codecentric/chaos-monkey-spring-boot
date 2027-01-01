@@ -22,6 +22,7 @@ import de.codecentric.spring.boot.chaos.monkey.configuration.AssaultProperties;
 import de.codecentric.spring.boot.chaos.monkey.endpoints.dto.validation.AssaultExceptionConstraint;
 import de.codecentric.spring.boot.chaos.monkey.endpoints.dto.validation.AssaultPropertiesUpdateLatencyRangeConstraint;
 import java.util.List;
+import java.util.Map;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
@@ -120,6 +121,9 @@ public class AssaultPropertiesUpdate {
 
     @Nullable
     private List<String> watchedCustomServices;
+
+    @Nullable
+    private Map<String, Boolean> assaultToggles;
 
     public void applyTo(AssaultProperties t) {
         try {

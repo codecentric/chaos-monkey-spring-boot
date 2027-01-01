@@ -31,4 +31,21 @@ public interface ChaosMonkeyAssault {
     boolean isActive();
 
     void attack();
+
+    /**
+     * Stable, lowercase name used to build the per-assault feature-toggle name.
+     * Derived from the class simple name by stripping the "Assault" suffix.
+     *
+     * @return the assault name, e.g. "exception" or "latency"
+     */
+    default String getAssaultName() {
+        String simpleName = getClass().getSimpleName();
+        if (simpleName.endsWith("Assault")) {
+            simpleName = simpleName.substring(0, simpleName.length() - "Assault".length());
+        }
+        if (simpleName.isEmpty()) {
+            return "unknown";
+        }
+        return Character.toLowerCase(simpleName.charAt(0)) + simpleName.substring(1);
+    }
 }
